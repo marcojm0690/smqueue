@@ -30,12 +30,12 @@ extern ConfigurationTable gConfig;
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <mqueue.h>
 #include <time.h>
 #include <errno.h>
 
 #include <string>
 #include "SmqGlobals.h"
+#include "PortableMQueue.h"
 #include <unistd.h>
 
 void queue_respond_sip_ack(int errcode, SMqueue::short_msg_pending *shortmsg, char * netaddr, size_t netaddrlen);
@@ -67,12 +67,7 @@ class SmqMessageHandler {
 public:
 	static void StartThreads();
 
-	SmqMessageHandler(string queueName) {
-		/* Form the queue attributes */
-		attr.mq_flags = 0; /* i.e mq_send will be block if message queue is full */
-		attr.mq_maxmsg = MQ_MAX_NUM_OF_MESSAGES;
-		attr.mq_msgsize = MQ_MESSAGE_MAX_SIZE;
-		attr.mq_curmsgs = 0;
+	SmqMessageHandler(string queueName) : mq(NULL) {
 		msg_prio = 0;
 		mqueueName = queueName;
 		mqueueOpened = false;
@@ -92,9 +87,8 @@ public:
 	int SmqSendMessage(SimpleWrapper * pMsg);
 
 private:
-	// Message queue
-	mqd_t mqdes;  // Message queue
-	struct mq_attr attr;
+	// Message queue (see PortableMQueue.h for why this isn't POSIX <mqueue.h>)
+	PortableMQueue *mq;
 	unsigned msg_prio;
 	struct timespec currenttime_before;
 	struct timespec abs_timeout;

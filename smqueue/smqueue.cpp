@@ -20,6 +20,7 @@
  * See the COPYING file in the main directory for details.
  */
 
+#include <OpenBTSPaths.h>
 #include "smqueue.h"
 #include "smnet.h"
 #include "smsc.h"
@@ -55,7 +56,8 @@ using namespace SMqueue;
 /* The global config table. */
 // DAB
 ConfigurationKeyMap getConfigurationKeys();
-ConfigurationTable gConfig("/etc/OpenBTS/smqueue.db", "smqueue", getConfigurationKeys());
+// The config database lives in OPENBTS_CONFIG_DIR (./configure --with-config-dir); the environment can override it.
+ConfigurationTable gConfig(getenv("SMQueueConfigFile") ? getenv("SMQueueConfigFile") : OPENBTS_CONFIG_DIR "/smqueue.db", "smqueue", getConfigurationKeys());
 
 // Global Smqueue object
 SMqueue::SMq smq;  // smq defined
@@ -2863,7 +2865,7 @@ ConfigurationKeyMap getConfigurationKeys()
 	map[tmp->getName()] = *tmp;
 	delete tmp;
 
-	tmp = new ConfigurationKey("CDRFile","/var/lib/OpenBTS/smq.cdr",
+	tmp = new ConfigurationKey("CDRFile",OPENBTS_LIB_DIR "/smq.cdr",
 		"",
 		ConfigurationKey::CUSTOMER,
 		ConfigurationKey::FILEPATH_OPT,// audited
@@ -3349,7 +3351,7 @@ ConfigurationKeyMap getConfigurationKeys()
 	map[tmp->getName()] = *tmp;
 	delete tmp;
 
-	tmp = new ConfigurationKey("SubscriberRegistry.db","/var/lib/asterisk/sqlite3dir/sqlite3.db",
+	tmp = new ConfigurationKey("SubscriberRegistry.db",OPENBTS_SUBSCRIBER_DB,
 		"",
 		ConfigurationKey::CUSTOMERWARN,
 		ConfigurationKey::FILEPATH,

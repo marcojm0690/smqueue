@@ -43,12 +43,8 @@ void SmqMessageHandler::StartThreads() {
 
 
 SmqMessageHandler::~SmqMessageHandler() {
-	/* Close the message queue */
-	int ret = mq_close(mqdes);
-	if (ret)
-		LOG(DEBUG) << "Message queue close failed";
-	else
-		LOG(DEBUG) << "Message queue closed";
+	delete mq;
+	LOG(DEBUG) << "Message queue closed";
 }
 
 
@@ -78,7 +74,7 @@ int SmqMessageHandler::SmqSendMessage(SimpleWrapper * pMsg) {
 		msSleep(2000);
 	} // while
 
-	ret = mq_send(mqdes, (char*) pMsg, pMsg->getSize(), 0);
+	ret = mq->send((char*) pMsg, pMsg->getSize());
 	if (ret) {
 		LOG(DEBUG) << "Message failed to be sent error:" << ret << " errno:" << errno;
 		returnValue = -1;
@@ -116,7 +112,6 @@ bool SmqMessageHandler::queueOpened() {
  */
 int SmqMessageHandler::SmqWaitforMessage(int TimeoutMS, char * MsgBuffer, int MsgBufferSize) {
 	int msgLength = 0;
-	struct mq_attr attrList;
 
 	//LOG(DEBUG) << "Waiting for message in queue:" << getQueueName() << " tmo:" << TimeoutMS << " bufsize:" << MsgBufferSize;
 
@@ -146,7 +141,7 @@ int SmqMessageHandler::SmqWaitforMessage(int TimeoutMS, char * MsgBuffer, int Ms
 
 	// Wait for the message
 	// LOG(DEBUG) << "Real enter wait for message in queue:"<< getQueueName().c_str() << " tmo:" << TimeoutMS;
-	msgLength = mq_timedreceive(mqdes, MsgBuffer, MsgBufferSize, &msg_prio, &abs_timeout);
+	msgLength = mq->timedreceive(MsgBuffer, MsgBufferSize, abs_timeout);
 
 #if 0
 	// only enable for debugging
@@ -201,34 +196,20 @@ bool SmqMessageHandler::SmqInitReceiver() {
 
 	LOG(DEBUG) << "SmqInitReceiver queue name:" << mqueueName;
 
-	/* Create message queue */
-	mqdes = mq_open(mqueueName.c_str(), O_RDWR | O_CREAT, MQ_MODE, &attr);  // Should be this one
-
-	if (mqdes != (mqd_t)-1 ) {
-		LOG(DEBUG) << "Message queue opened:" << mqueueName;
-		retValue = true;
-		mqueueOpened = true;
+	/* Create message queue (in-process; can't actually fail -- see PortableMQueue.h) */
+	if (!mq) {
+		mq = new PortableMQueue(MQ_MAX_NUM_OF_MESSAGES);
 	}
-	else {
-		LOG(DEBUG) << "Message Queue FAILED to open";
-		LOG(DEBUG) << "mq_open error:" << errno << " mqdes:" << mqdes;
-		retValue = false;
-	}
+	LOG(DEBUG) << "Message queue opened:" << mqueueName;
+	retValue = true;
+	mqueueOpened = true;
 
 	return retValue;
 }
 
 
 long SmqMessageHandler::getMessageQueueSize() {
-	int error;
-	long count = -1;
-	struct mq_attr localAttr;
-
-	error = mq_getattr(mqdes, &localAttr);
-	if (!error)
-		count = localAttr.mq_curmsgs;
-
-	return count;
+	return mq ? (long)mq->size() : -1;
 }
 
 

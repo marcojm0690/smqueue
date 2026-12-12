@@ -318,7 +318,7 @@ SMnet::listen_on_port(std::string port)
 		if (fd < 0)
 			continue;		// Try another
 		// Set our port number & address.
-		i = bind(fd, ap->ai_addr, ap->ai_addrlen);
+		i = ::bind(fd, ap->ai_addr, ap->ai_addrlen);
 		if (i < 0) {
 			LOG(ERR) << "listen_on_port(" << port
 			     << ") can't bind (It's okay as long as one port is opened) to addr '"

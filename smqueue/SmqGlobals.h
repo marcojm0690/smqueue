@@ -30,11 +30,23 @@
 #include <string>
 
 
-#define CLOCK_REALTIME 0 // Fix this  svgfix
+// NOTE: this used to #define CLOCK_REALTIME 0 here ("Fix this svgfix"),
+// overriding <time.h>'s own (correct, already-included above) clockid_t
+// enum constant with a plain int literal. That happened to still work in C
+// (which allows an implicit int->enum conversion at a call site), but not
+// in C++, where clock_gettime(CLOCK_REALTIME, ...) then fails to resolve
+// with "no known conversion from 'int' to 'clockid_t'". <time.h> already
+// defines CLOCK_REALTIME correctly on every platform this needs to build
+// on; removed.
 #define NS_IN_SEC 1000000000L  // Number of nano seconds in a second
 
 //#define mq_printf(str, arg...) printf("%d : "str, getpid(), ##arg)  // Original
-#define mq_printf(str, arg...) printf("ms:%lu tid:%lu: "str, getCurrentMS(), pthread_self(), ##arg)
+// NOTE: the space between the string literal and "str" below is required as
+// of C++11: without it, "..."str tokenizes as a user-defined-literal (the
+// identifier becomes the ud-suffix), and since "str" isn't a valid
+// (underscore-prefixed) suffix, that's ill-formed -- a hard error under any
+// C++11-or-later standard, not just a style nit.
+#define mq_printf(str, arg...) printf("ms:%lu tid:%lu: " str, getCurrentMS(), pthread_self(), ##arg)
 int WriteUDPMessage(char* Buffer, int BufferSize, std::string IPAddress, int portNum);
 
 

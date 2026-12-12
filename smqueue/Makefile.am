@@ -45,6 +45,7 @@ smqueue_SOURCES = \
 	smqueue.cpp \
 	QueuedMsgHdrs.cpp \
 	SmqGlobals.cpp \
+	PortableMQueue.cpp \
 	SmqMessageHandler.cpp \
 	SmqReader.cpp \
 	SmqWriter.cpp \

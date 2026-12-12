@@ -20,7 +20,10 @@
 #
 
 AM_CPPFLAGS = $(STD_DEFINES_AND_INCLUDES)
-AM_CXXFLAGS := -Wall -lrt -pthread -DTIMESTAMP_ISO=`date +'"%Y-%m-%dT%H:%M:%S"'`
+# -lrt: see RT_LIBS in configure.ac -- doesn't exist on macOS.
+# -std=gnu++17: don't rely on the ambient compiler's default C++ standard
+# (see the same fix in ../Makefile.common).
+AM_CXXFLAGS := -Wall $(RT_LIBS) -pthread -std=gnu++17 -DTIMESTAMP_ISO=`date +'"%Y-%m-%dT%H:%M:%S"'`
 
 REPOREV = -D'REPO_REV="$(shell ./$(top_builddir)/Globals/GrabRepoInfo.sh $(top_builddir))"'
 
@@ -33,6 +36,12 @@ NODEMANAGER_INCLUDEDIR = $(top_srcdir)/NodeManager
 JSONBOX_INCLUDEDIR = $(top_srcdir)/NodeManager/JsonBox-0.4.3/include
 
 STD_DEFINES_AND_INCLUDES = \
+	-DOPENBTS_ROOT_DIR='"$(OPENBTS_ROOT_DIR)"' \
+	-DOPENBTS_CONFIG_DIR='"$(OPENBTS_CONFIG_DIR)"' \
+	-DOPENBTS_RUN_DIR='"$(OPENBTS_RUN_DIR)"' \
+	-DOPENBTS_LOG_DIR='"$(OPENBTS_LOG_DIR)"' \
+	-DOPENBTS_LIB_DIR='"$(OPENBTS_LIB_DIR)"' \
+	-DOPENBTS_SUBSCRIBER_DB='"$(OPENBTS_SUBSCRIBER_DB)"' \
 	$(REPOREV) \
 	-DSR_API_ONLY \
 	-I$(COMMON_INCLUDEDIR) \

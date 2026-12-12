@@ -1608,20 +1608,6 @@ void SMq::InitBeforeMainLoop() {
 	   LOG(WARNING) << "Failed to read queue on startup from file " << smq.savefile;
    }
 
-    // Set up Posix message queue limit
-    FILE * gTempFile = NULL;
-    int xTemp;
-    gTempFile = fopen("/proc/sys/fs/mqueue/msg_max","w");
-    if (!gTempFile) {
-        LOG(ALERT) << "Could not open " << "/proc/sys/fs/mqueue/msg_max, errno " << errno << " " << strerror(errno) << endl;
-	} else {
-        xTemp = fprintf(gTempFile,"%d", MQ_MAX_NUM_OF_MESSAGES);
-        if (xTemp == 0){
-            LOG(ALERT) << "Could not write to " << "/proc/sys/fs/mqueue/msg_max, errno " << errno << " " << strerror(errno) << endl;
-        }
-        fclose(gTempFile);
-   }
-
 } // InitBeforeMainLoop
 
 
